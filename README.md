@@ -7,6 +7,7 @@ A lightweight macOS menu bar app for managing displays, inspired by BetterDispla
 - **Display list:** every connected display, with built-in and main display indicators. The list refreshes automatically when displays change.
 - **Resolution switching:** a resolution picker per display that lists every resolution macOS offers. Resolutions that render at 2× pixel density are listed separately and labelled **HiDPI**.
 - **Disconnect toggle:** soft-disconnects and reconnects a display without unplugging it. Turning off the last active display is blocked.
+- **Clamshell on battery:** keeps the Mac awake with the lid closed even without a charger, using `pmset -a disablesleep`. Turning it on or off asks for your admin password. The setting stays on until you turn it off, so turn it off when you're done or the Mac won't sleep when you close the lid.
 - **Launch at login:** a switch that registers the app as a login item.
 
 ## Requirements
@@ -17,15 +18,15 @@ A lightweight macOS menu bar app for managing displays, inspired by BetterDispla
 ## Build & run
 
 ```bash
-./build.sh && open BarDisplay.app
+./build.sh
 ```
 
-`build.sh` compiles a release build, wraps it into `BarDisplay.app`, generates the app icon from `Resources/icon.png`, ad-hoc signs the bundle, and installs it to `~/Applications` (quitting any running copy first).
+`build.sh` compiles a release build, wraps it into `BarDisplay.app`, generates the app icon from `Resources/icon.png`, ad-hoc signs the bundle, moves it to `~/Applications` (quitting any running copy first), and opens it.
 
 For launch at login, install the app to a fixed location first:
 
 ```bash
-cp -R BarDisplay.app /Applications/ && open /Applications/BarDisplay.app
+mv ~/Applications/BarDisplay.app /Applications/ && open /Applications/BarDisplay.app
 ```
 
 ## Project layout

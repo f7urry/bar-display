@@ -4,6 +4,7 @@ private let accent = Color.orange
 
 struct MenuView: View {
     @ObservedObject var manager: DisplayManager
+    @StateObject private var clamshell = Clamshell()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -11,6 +12,23 @@ struct MenuView: View {
                 DisplayRow(display: display, manager: manager)
             }
             if let error = manager.lastError {
+                Text(error).font(.caption2).foregroundStyle(.red)
+            }
+            Divider()
+            HStack(spacing: 6) {
+                Image(systemName: "laptopcomputer.slash").foregroundStyle(.secondary)
+                Text("Clamshell on battery").font(.system(size: 12))
+                Spacer(minLength: 4)
+                Toggle("", isOn: Binding(get: { clamshell.isEnabled },
+                                         set: { clamshell.setEnabled($0) }))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .tint(accent)
+            }
+            .help("Stay awake with the lid closed, even without a charger (pmset disablesleep). Asks for your admin password.")
+            .onAppear { clamshell.refresh() }
+            if let error = clamshell.lastError {
                 Text(error).font(.caption2).foregroundStyle(.red)
             }
             Divider()
