@@ -32,7 +32,7 @@ final class Clamshell: ObservableObject {
         let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         p.waitUntilExit()
         return out.split(separator: "\n").contains {
-            let parts = $0.split(separator: " ", omittingEmptySubsequences: true)
+            let parts = $0.split(whereSeparator: { $0 == " " || $0 == "\t" })
             return parts.first == "SleepDisabled" && parts.last == "1"
         }
     }
