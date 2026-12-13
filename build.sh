@@ -8,6 +8,7 @@ mkdir -p "$APP/Contents/MacOS"
 cp .build/release/BarDisplay "$APP/Contents/MacOS/"
 cp Sources/BarDisplay/Info.plist "$APP/Contents/"
 mkdir -p "$APP/Contents/Resources"
+cp Resources/MenuBarIcon.png "Resources/MenuBarIcon@2x.png" "$APP/Contents/Resources/"
 ICONSET=.build/AppIcon.iconset
 rm -rf "$ICONSET" && mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
