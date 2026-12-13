@@ -66,6 +66,49 @@ struct MenuView: View {
         .padding(16)
         .frame(width: 330)
         .fixedSize(horizontal: true, vertical: true)
+        .background(WindowFitter(trigger: manager.displays.map { "\($0.id)\($0.isEnabled)\($0.currentModeID)" }.joined()))
+    }
+}
+
+/// The MenuBarExtra panel keeps its old frame/shadow when displays come and go (e.g. lid closed),
+/// which leaves square corners and a stale shadow. Re-fit the window and rebuild the shadow.
+private struct WindowFitter: NSViewRepresentable {
+    let trigger: String
+
+    final class Coordinator {
+        var observer: NSObjectProtocol?
+        deinit { observer.map(NotificationCenter.default.removeObserver) }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.observer = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak view] _ in
+            for delay in [0.0, 0.4, 1.2] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { Self.fit(view?.window) }
+            }
+        }
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async { Self.fit(view.window) }
+    }
+
+    private static func fit(_ window: NSWindow?) {
+        guard let window, let content = window.contentView else { return }
+        content.layoutSubtreeIfNeeded()
+        let size = content.fittingSize
+        if size.width > 0, size.height > 0, abs(window.contentLayoutRect.height - size.height) > 0.5 {
+            var frame = window.frame
+            let newFrame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+            frame.origin.y += frame.height - newFrame.height   // keep top edge pinned under the menu bar
+            frame.size = newFrame.size
+            window.setFrame(frame, display: true)
+        }
+        window.invalidateShadow()
+        window.displayIfNeeded()
     }
 }
 
